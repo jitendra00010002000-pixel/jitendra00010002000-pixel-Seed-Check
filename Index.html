@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeedCheck</title>
+<style>
+body{margin:0;background:#f4f1e8;color:#1f2a20;font:16px/1.5 system-ui,Arial,sans-serif;padding:20px 12px}
+.box{background:#fff;border:1px solid #d6d0bd;border-radius:8px;padding:20px;max-width:520px;margin:0 auto}
+h1{font-size:1.4rem;margin:0 0 4px}
+p.s{margin:0 0 14px;color:#666;font-size:.9rem}
+h2{font-size:1rem;margin:20px 0 8px;padding-top:12px;border-top:1px solid #e4dfcf}
+label{display:block;margin:10px 0 4px;font-size:.85rem;color:#555}
+input{width:100%;padding:11px;font-size:1rem;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse}
+th{font-size:.78rem;color:#666;text-align:left;padding:0 4px 4px;font-weight:600}
+td{padding:3px 4px}
+td.n{font-weight:600;width:36px}
+td.p{font-weight:700;color:#2f5a3a;width:70px}
+.btns{display:flex;gap:8px;margin-top:16px}
+button{flex:1;padding:12px;font-size:1rem;border-radius:6px;border:1px solid #2f5a3a;background:#fff;color:#2f5a3a;cursor:pointer}
+button.p{background:#2f5a3a;color:#fff}
+.r{margin-top:16px;text-align:center;padding:14px;background:#eef3ea;border-radius:6px}
+.r b{font-size:2.5rem;color:#2f5a3a;display:block}
+.v{display:inline-block;margin-top:6px;font-weight:700;font-size:.9rem}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted #ccc;font-size:.92rem}
+.e{color:#b3261e;font-size:.88rem;margin-top:8px}
+.f{margin-top:16px;font-size:.8rem;color:#777;line-height:1.7}
+@media print{.btns{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>SeedCheck</h1>
+<p class="s">Seed Germination Calculator</p>
+
+<div class="two">
+<div><label for="crop">Crop / variety</label><input id="crop" placeholder="e.g. Wheat"></div>
+<div><label for="std">Minimum standard (%)</label><input id="std" type="number" value="80" inputmode="numeric"></div>
+</div>
+
+<h2>Seed count</h2>
+<table>
+<tr><th></th><th>Seeds sown</th><th>Germinated</th><th>Germ. %</th></tr>
+<tr><td class="n">R1</td><td><input class="s" type="number" min="0" inputmode="numeric"></td><td><input class="g" type="number" min="0" inputmode="numeric"></td><td class="p">–</td></tr>
+<tr><td class="n">R2</td><td><input class="s" type="number" min="0" inputmode="numeric"></td><td><input class="g" type="number" min="0" inputmode="numeric"></td><td class="p">–</td></tr>
+<tr><td class="n">R3</td><td><input class="s" type="number" min="0" inputmode="numeric"></td><td><input class="g" type="number" min="0" inputmode="numeric"></td><td class="p">–</td></tr>
+</table>
+<div class="e" id="e"></div>
+
+<h2>Seedling length (optional)</h2>
+<label for="sl">Average seedling length (cm)</label>
+<input id="sl" type="number" min="0" step="any" inputmode="decimal">
+
+<div class="r" id="r" style="display:none">
+<b id="m"></b>
+Mean Germination Percentage
+<div class="v" id="v"></div>
+<div style="text-align:left;margin-top:12px">
+<div class="row"><span>Total seeds sown</span><span id="ts"></span></div>
+<div class="row"><span>Total germinated</span><span id="tg"></span></div>
+<div class="row"><span>Not germinated</span><span id="tn"></span></div>
+<div class="row" id="vr" style="display:none"><span>Seedling vigour index</span><span id="vi"></span></div>
+</div>
+</div>
+
+<div class="btns">
+<button class="p" onclick="calc()">Calculate</button>
+<button onclick="window.print()">Print</button>
+<button onclick="reset()">Reset</button>
+</div>
+
+<div class="f">Germination % = (Germinated ÷ Sown) × 100<br>
+Mean = average of all replicates<br>
+Vigour index = Germination % × seedling length (cm)</div>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+function calc(){
+var rows=document.querySelectorAll("table tr"),ps=[],S=0,G=0,err="";
+$("e").textContent="";$("r").style.display="none";
+for(var i=1;i<rows.length;i++){
+var s=parseFloat(rows[i].querySelector(".s").value),g=parseFloat(rows[i].querySelector(".g").value),c=rows[i].querySelector(".p");
+c.textContent="–";
+if(!(s>0)||isNaN(g))continue;
+if(g<0||g>s){err="R"+i+": germinated seeds, sown seeds se zyada nahi ho sakte.";continue}
+var p=g/s*100;c.textContent=p.toFixed(1)+"%";ps.push(p);S+=s;G+=g}
+$("e").textContent=err;
+if(!ps.length){if(!err)$("e").textContent="Kam se kam ek replicate bharo.";return}
+var m=ps.reduce(function(a,b){return a+b},0)/ps.length,std=parseFloat($("std").value)||0;
+$("m").textContent=m.toFixed(2)+" %";
+var v=$("v");
+if(m>=std){v.textContent="Standard meet karta hai ("+std+"%)";v.style.color="#2f5a3a"}
+else{v.textContent="Standard se kam hai ("+std+"%)";v.style.color="#b3261e"}
+$("ts").textContent=S;$("tg").textContent=G;$("tn").textContent=S-G;
+var sl=parseFloat($("sl").value);
+if(sl>0){$("vi").textContent=(m*sl).toFixed(1);$("vr").style.display="flex"}else $("vr").style.display="none";
+$("r").style.display="block"}
+function reset(){
+[].forEach.call(document.querySelectorAll("input"),function(i){i.value=""});
+$("std").value=80;
+[].forEach.call(document.querySelectorAll("td.p"),function(c){c.textContent="–"});
+$("r").style.display="none";$("e").textContent=""}
+document.addEventListener("keydown",function(ev){if(ev.key==="Enter")calc()});
+</script>
+</body>
+</html>
